@@ -66,7 +66,39 @@ input[type=checkbox], input[type=radio] { width: 22px; height: 22px; accent-colo
   min-height: 44px; display: flex; align-items: center; border-bottom: 3px solid transparent;
 }
 .tabs a[aria-current=page] { color: var(--band-ink); border-color: var(--acc); }
+.tabs svg { width: 20px; height: 20px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 body.pre .datenav, body.pre .tabs { display: none; }
+
+/* Installed app and notched phones: keep clear of the status bar and home indicator */
+.top { padding-top: env(safe-area-inset-top); }
+.top .bar, .tabs { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+
+/* Phones: tabs become an app-style bottom bar */
+@media (max-width: 700px) {
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; margin: 0; max-width: none;
+    background: var(--band); border-top: 1px solid rgba(255,255,255,.1);
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .tabs a {
+    flex-direction: column; justify-content: center; gap: 2px; min-height: 60px; padding: 6px 4px;
+    font-size: 14px; border-bottom: 0; border-top: 3px solid transparent;
+  }
+  .tabs a[aria-current=page] { border-top-color: var(--acc); }
+  .tabs svg { width: 24px; height: 24px; margin: 0; }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  body.pre { padding-bottom: env(safe-area-inset-bottom); }
+  .bar { padding-block: 8px; }
+  .top h1 { font-size: 22px; }
+  html { scroll-padding-top: 80px; }
+}
+
+/* Running as an installed app: no text selection on controls, no tap flash */
+@media (display-mode: standalone) {
+  button, .tabs a, .chk, .item { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .foot { display: none; }
+}
 
 /* coloured band */
 .band { background: var(--band); color: var(--band-ink); padding: 26px 0 30px; }
@@ -147,11 +179,10 @@ body.pre .datenav, body.pre .tabs { display: none; }
 .startform .inl input { background: transparent; color: var(--band-ink); border-color: rgba(255,255,255,.3); color-scheme: dark; width: 9em; }
 .startform .inl em { color: var(--band-mute); }
 .startform .big { margin-top: 8px; }
+.ondark { background: transparent; color: var(--band-ink); border-color: rgba(255,255,255,.3); color-scheme: dark; }
+.startform #sd { width: 12em; margin-top: 2px; }
+#moveForm { margin: 0 0 14px; align-items: center; }
 .startform .err { color: #ffb39f; }
-.seg { border: 0; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.seg legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
-.seg label { display: flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.3); border-radius: 8px; padding: 0 16px; min-height: 44px; cursor: pointer; font-weight: 500; }
-.seg label:has(input:checked) { border-color: var(--acc); background: rgba(255,79,46,.15); }
 .glance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; border-radius: 14px; overflow: hidden; }
 .glance div { background: rgba(255,255,255,.06); padding: 22px 18px; }
 .glance b { display: block; font: 700 clamp(34px, 6vw, 50px)/1 var(--head); color: var(--acc); }

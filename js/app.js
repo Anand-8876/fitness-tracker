@@ -150,10 +150,8 @@ function vWelcome() {
         <span class="inl"><input id="sw" type="number" inputmode="decimal" step="0.1" min="30" max="300" required><em>kg</em></span>
         <label for="gw">Goal weight <small>optional</small></label>
         <span class="inl"><input id="gw" type="number" inputmode="decimal" step="0.1" min="30" max="300"><em>kg</em></span>
-        <fieldset class="seg"><legend>Start</legend>
-          <label><input type="radio" name="when" value="0" checked> Today</label>
-          <label><input type="radio" name="when" value="1"> Tomorrow</label>
-        </fieldset>
+        <label for="sd">Start date</label>
+        <input id="sd" class="ondark" type="date" value="${today()}" min="${addDays(today(), -60)}" max="${addDays(today(), 90)}" required>
         <p id="startErr" class="err" role="alert"></p>
         <button class="pri big">Start my plan</button>
       </form>
@@ -167,8 +165,12 @@ function vWaiting() {
   return `
   <section class="band"><div class="wrap">
     <h2>Your plan starts ${fmt(S().start, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
-    <p class="bandnote">Pack tomorrow's eggs and lunch and put your running shoes out. Tracking begins that morning.</p>
-    <div class="exbtns"><button type="button" class="pri" data-act="start-now">Start today instead</button><button type="button" class="onband" data-act="reset">Change my start</button></div>
+    <p class="bandnote">${between(today(), S().start) === 1 ? 'That’s tomorrow. ' : `That’s in ${between(today(), S().start)} days. `}Pack your eggs and lunch and put your running shoes out. Tracking begins that morning.</p>
+    <form id="moveForm" class="inlform">
+      <label class="swap">Change the date <input id="md" class="ondark" type="date" value="${S().start}" min="${today()}" max="${addDays(today(), 90)}" required></label>
+      <button class="onband">Save date</button>
+    </form>
+    <div class="exbtns"><button type="button" class="pri" data-act="start-now">Start today instead</button><button type="button" class="onband" data-act="reset">Start again</button></div>
   </div></section>
   ${planReference()}`;
 }
@@ -427,9 +429,37 @@ function vPlan() {
       <p class="hint">Your data lives only in this browser. Clearing site data or switching phones loses it, so download a backup now and then.</p>
       <div class="exbtns"><button type="button" class="sm" data-act="export">Download backup</button><label class="btn sm">Restore a backup<input type="file" id="importFile" accept="application/json,.json" hidden></label></div>
       <p id="ioMsg" class="hint" role="status"></p></div>
+    ${installCard()}
     <div class="card"><h3>Start over</h3><p class="hint">Deletes everything and takes you back to the start screen.</p><button type="button" class="sm danger" data-act="reset">Start over</button></div>
   </div></section>
   ${planReference()}`;
+}
+
+// ---------- install as an app ----------
+let installPrompt = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function installCard() {
+  let body;
+  if (standalone()) body = '<p class="hint">You are using the installed app.</p>';
+  else if (installPrompt) body = '<p class="hint">Adds it to your home screen or desktop. It opens in its own window and works offline.</p><div class="exbtns"><button type="button" class="pri sm" data-act="install">Install app</button></div>';
+  else if (isIOS()) body = '<p class="hint">Open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>. It then opens full screen like any other app.</p>';
+  else body = '<p class="hint">In Chrome or Edge, use <b>Install app</b> from the address bar or browser menu. On iPhone, use Safari: <b>Share</b>, then <b>Add to Home Screen</b>.</p>';
+  return `<div class="card"><h3>Install the app</h3>${body}</div>`;
+}
+
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installPrompt = e;
+  if (view === 'plan' && started()) render();
+});
+addEventListener('appinstalled', () => {
+  installPrompt = null;
+  if (view === 'plan' && started()) render();
+});
+if ('serviceWorker' in navigator) {
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 
 // ---------- chart ----------
@@ -537,6 +567,10 @@ main.addEventListener('click', e => {
   else if (ds.act === 'done') { edit(r => { r.checks = { ...r.checks, gym: !r.checks?.gym }; }); render(); }
   else if (ds.act === 'weigh-edit') { editingWeigh = true; render(); $('#wkg')?.focus(); }
   else if (ds.act === 'export') exportBackup();
+  else if (ds.act === 'install' && installPrompt) {
+    installPrompt.prompt();
+    installPrompt.userChoice.finally(() => { installPrompt = null; render(); });
+  }
   else if (ds.act === 'start-now') { store.update(s => { s.start = today(); if (s.weights[1]) s.weights[1].date = today(); }); sel = today(); render(); }
   else if (ds.act === 'reset') {
     if (confirm('Delete all your tracking data and go back to the start screen? Download a backup first if you might want it.')) {
@@ -550,11 +584,23 @@ main.addEventListener('submit', e => {
   if (e.target.id === 'startForm') {
     const sw = num($('#sw').value), gw = $('#gw').value;
     if (sw < 30 || sw > 300) { $('#startErr').textContent = 'Enter your starting weight in kg (30–300).'; $('#sw').focus(); return; }
-    const when = document.querySelector('input[name=when]:checked').value === '1' ? addDays(today(), 1) : today();
+    const when = $('#sd').value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(when) || when < addDays(today(), -60) || when > addDays(today(), 90)) {
+      $('#startErr').textContent = 'Pick a start date within 60 days before or 90 days after today.'; $('#sd').focus(); return;
+    }
     store.update(s => { s.start = when; s.goalWeight = gw; s.days = {}; s.weights = { 1: { date: when, kg: sw } }; });
     showSaveError();
+    // Ask the browser not to clear this site's data when space runs low.
+    navigator.storage?.persist?.().catch(() => {});
     sel = today(); view = 'today';
     history.replaceState(null, '', '#today');
+    render();
+  } else if (e.target.id === 'moveForm') {
+    const when = $('#md').value;
+    if (!when || when < today() || when > addDays(today(), 90)) { $('#md').focus(); return; }
+    store.update(s => { s.start = when; if (s.weights[1]) s.weights[1].date = when; });
+    showSaveError();
+    sel = today();
     render();
   } else if (e.target.id === 'weighForm') {
     const kg = num($('#wkg').value);

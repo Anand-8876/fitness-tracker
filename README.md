@@ -4,12 +4,21 @@ A daily tracker built around one fat-loss plan: a morning run, a fixed office-da
 
 ## How it works
 
-- **Nothing is tracked until you press Start.** Enter your starting weight (and an optional goal), start today or tomorrow, and that day becomes Day 1. The ramp-up weeks and every progress number count from there.
+- **Nothing is tracked until you press Start.** Enter your starting weight (and an optional goal) and pick a start date: today, a day in the past to backfill, or a future date. That date becomes Day 1, and the ramp-up weeks and every progress number count from there. Before a future start you can move the date or start today instead.
 - **Today** is a checklist for the day: wake-up, run (with km), walks, gym and sleep; every meal item from the diet plan with running calories and protein; water in quarter litres, steps and sleep; and the no-sugar and no-junk rules. A ring shows how much of the day's plan is done.
 - **Weekly weigh-in.** Each plan week asks for one morning weight. Progress compares week to week against a healthy 0.5–1 kg a week.
 - **Workout** shows the day's split (you can swap days), with weight and reps boxes for each set, your numbers from last time and your best so far.
 - **Progress** has the weigh-in chart, a week-by-week table (gym sessions, runs, average protein and calories, clean days, weight change), a grid of every day since you started and a chart for each lift.
 - **Plan** holds the full routine, diet, split, ramp-up and rules, your goal weight, backup download and restore, and a start-over button.
+
+## Install it as an app
+
+It is a Progressive Web App, so it installs on a phone and on a desktop and then works offline:
+
+- **Android or desktop (Chrome, Edge):** open the site and choose **Install app** from the address bar or menu, or use **Plan → Install app**.
+- **iPhone or iPad:** open the site in Safari, tap **Share**, then **Add to Home Screen**.
+
+Once installed it opens full screen in its own window. On phones the sections sit in a bottom tab bar. Installing needs the site served over HTTPS (any static host) or from localhost.
 
 ## Run it
 
@@ -35,6 +44,9 @@ Everything about the plan lives in [`js/plan.js`](js/plan.js): meals and their c
 | `css/style.css` | All styles, light and dark |
 | `js/plan.js` | The plan data |
 | `js/store.js` | localStorage, backup export and import |
-| `js/app.js` | Views (Today, Workout, Progress, Plan), charts and events |
+| `js/app.js` | Views (Today, Workout, Progress, Plan), charts, install and events |
+| `sw.js` | Service worker: offline cache for the app files and fonts |
+| `manifest.webmanifest`, `icons/` | App name, colours and icons for installing |
+| `docs/figma-prompt.md` | Design brief for a mobile and desktop redesign in Figma |
 
 This is a personal tracker, not medical advice. If you feel dizzy or weak, eat more and talk to a doctor.
