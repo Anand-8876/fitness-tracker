@@ -2,11 +2,11 @@
 // in the background, so the app opens instantly and works with no connection.
 // Changes show up on the next launch after they are fetched. Bump VERSION to
 // force everyone onto new files at once.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = `fitness-${VERSION}`;
 const SHELL = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/plan.js', 'js/store.js',
-  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
+  'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon.svg',
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 

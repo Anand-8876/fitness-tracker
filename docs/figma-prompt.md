@@ -7,11 +7,11 @@ Paste this into Figma Make:
 ```text
 Design "Fitness tracker", a personal fat-loss plan tracker installed as a phone app (390×844) and a desktop app (1440×900). No accounts, data on device, works offline. Must feel native.
 
-Style: gym at night. Plum #211927 header and hero, coral #FF4F2E accent for progress, active tab, primary buttons and ticks. Light: page #FAFAF9, cards #FFFFFF, ink #19151C. Dark: page #141116, cards #1E1921, ink #F2EEF4. Barlow Condensed 700 for headings and big numbers, Barlow 16px body. 12px card radius, 1px borders, line icons, 44px touch targets. No neon, glass or gradients.
+Style: cyberpunk HUD, dark only. Near-black #07060D with a faint cyan grid and scanlines, neon magenta #FF2A6D and cyan #05D9E8 glow, yellow #F5E94B for warnings. Chakra Petch uppercase headings with a slight RGB-split glitch, Rajdhani body, Share Tech Mono labels and numbers. Cut-corner buttons, cards with cyan and magenta corner brackets, segmented gradient ring and bars, 44px touch targets.
 
 Nav: phone bottom tab bar (Today, Workout, Progress, Plan) with a top day switcher (‹ date ›). Desktop left sidebar.
 
-Screens, both sizes, light and dark:
+Screens, both sizes:
 1. Start: starting weight, optional goal, start date picker, "Start my plan". Tiles: 1,605 kcal, 103 g protein, 6 gym days, 10,000 steps.
 2. Waiting: "Your plan starts Mon, 28 Dec", change date, "Start today instead".
 3. Today (hero screen): "Day 21 · Week 3", coral ring "64% of today's plan", meters Calories 1,030/1,605, Protein 72/103 g, Water 2.5/3.5 L, Steps 6,400/10,000. Weekly weigh-in card. Routine checklist with times: 6:00 wake, 6:15 run (km input), 1:30 walk, 7:00 gym, 10:00 walk, 11:00 sleep. Meal cards (Breakfast, Break, Lunch, Fruit, Post-gym, Dinner) with tickable foods showing kcal and protein, and "Ate it all". Water stepper, steps, sleep, no-sugar and no-junk rules, notes.
@@ -50,6 +50,8 @@ Screens:
 - **Desktop:** left sidebar (240 px) with the app mark, the 4 tabs as rows with icons, and the date navigation at the bottom of the sidebar. Content area max 1100 px wide. Use the width: Today shows Routine and Food side by side; Progress shows charts and the weekly table side by side.
 
 ## Visual style
+
+> Replaced: the app now uses the cyberpunk style in the short prompt above (near-black, neon magenta and cyan, Chakra Petch, Rajdhani, Share Tech Mono, dark only). The plum style below is the earlier version.
 
 - Mood: focused, energetic, a gym at night. Dark aubergine with one hot accent. Not neon, not glassmorphism, no purple gradients.
 - Colours:

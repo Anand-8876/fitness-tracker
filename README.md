@@ -41,7 +41,7 @@ Everything about the plan lives in [`js/plan.js`](js/plan.js): meals and their c
 | File | What |
 |---|---|
 | `index.html` | Page shell: header, date navigation and tabs |
-| `css/style.css` | All styles, light and dark |
+| `css/style.css` | All styles: cyberpunk theme (dark only) |
 | `js/plan.js` | The plan data |
 | `js/store.js` | localStorage, backup export and import |
 | `js/app.js` | Views (Today, Workout, Progress, Plan), charts, install and events |

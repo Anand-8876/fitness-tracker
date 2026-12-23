@@ -106,7 +106,11 @@ function paint() {
       ['Steps', num(r.steps), GOAL.steps, '', fN],
     ];
     sum.innerHTML = `
-      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" class="trk"/><circle cx="60" cy="60" r="${R}" class="val" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg>
+      <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a6d"/><stop offset="1" stop-color="#05d9e8"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="58.5" class="ticks"/>
+        <circle cx="60" cy="60" r="${R}" class="trk"/>
+        <circle cx="60" cy="60" r="${R}" class="val" stroke="url(#ringGrad)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"/></svg>
         <div><b>${pct}%</b><span>of today's plan</span></div></div>
       <div class="meters">${rows.map(([n, v, g, u, f]) => `
         <div class="meter"><div class="mh"><span>${n}</span><span><b>${f(v)}</b> / ${f(g)} ${u}</span></div>
@@ -386,7 +390,7 @@ function vProgress() {
     <thead><tr><th>Week</th><th>Gym</th><th>Runs</th><th>Protein</th><th>kcal</th><th>Clean days</th><th>Plan done</th><th>Weight</th><th>Change</th></tr></thead>
     <tbody>${weekRows}</tbody></table></div>
     <p class="hint">Protein and kcal are daily averages over the days you logged food.</p></section>
-  <section class="wrap blk"><h2>Every day</h2><p class="hint">Darker means more of the plan done. Tap a day to open it.</p><div class="grid">${grid}</div></section>
+  <section class="wrap blk"><h2>Every day</h2><p class="hint">Brighter means more of the plan done. Tap a day to open it.</p><div class="grid">${grid}</div></section>
   <section class="wrap blk"><h2>Lifts</h2>${lifts}</section>`;
 }
 
