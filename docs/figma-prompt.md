@@ -1,8 +1,30 @@
 # Figma prompt: Fitness tracker (mobile + desktop)
 
-Paste everything below the line into Figma Make (or use it as the brief for a Figma design file).
+## Short prompt (under 2,000 characters)
 
----
+Paste this into Figma Make:
+
+```text
+Design "Fitness tracker", a personal fat-loss plan tracker installed as a phone app (390×844) and a desktop app (1440×900). No accounts, data on device, works offline. Must feel native.
+
+Style: gym at night. Plum #211927 header and hero, coral #FF4F2E accent for progress, active tab, primary buttons and ticks. Light: page #FAFAF9, cards #FFFFFF, ink #19151C. Dark: page #141116, cards #1E1921, ink #F2EEF4. Barlow Condensed 700 for headings and big numbers, Barlow 16px body. 12px card radius, 1px borders, line icons, 44px touch targets. No neon, glass or gradients.
+
+Nav: phone bottom tab bar (Today, Workout, Progress, Plan) with a top day switcher (‹ date ›). Desktop left sidebar.
+
+Screens, both sizes, light and dark:
+1. Start: starting weight, optional goal, start date picker, "Start my plan". Tiles: 1,605 kcal, 103 g protein, 6 gym days, 10,000 steps.
+2. Waiting: "Your plan starts Mon, 28 Dec", change date, "Start today instead".
+3. Today (hero screen): "Day 21 · Week 3", coral ring "64% of today's plan", meters Calories 1,030/1,605, Protein 72/103 g, Water 2.5/3.5 L, Steps 6,400/10,000. Weekly weigh-in card. Routine checklist with times: 6:00 wake, 6:15 run (km input), 1:30 walk, 7:00 gym, 10:00 walk, 11:00 sleep. Meal cards (Breakfast, Break, Lunch, Fruit, Post-gym, Dinner) with tickable foods showing kcal and protein, and "Ate it all". Water stepper, steps, sleep, no-sugar and no-junk rules, notes.
+4. Workout: "Chest day", day switcher, exercise cards with "Last time: 26.5 kg × 12", rows Set 1 [kg] [reps], "Add a set", "Mark session done".
+5. Progress: "Down 1.4 kg since you started", stats (day, streak, start, latest, −0.7 kg/week on pace, to goal), weekly weight chart, week table (cards on phone), coral day grid, lift chart.
+6. Plan: goal weight, install app, backup and restore, start over, plan tables.
+
+Add variants (rows checked and unchecked, meal card states, meter over target) and empty states.
+```
+
+## Detailed brief (reference)
+
+The full spec behind the short prompt: exact copy, every state and component. Use it for follow-up prompts, one screen at a time.
 
 Design a personal fitness tracker app that works as an installed mobile app (iPhone and Android, added to the home screen) and as a desktop app (installed from Chrome or Edge, own window). One person uses it to follow one fixed fat-loss plan every day. There are no accounts, no social features and no backend: data is saved on the device. It must feel like a polished native app, not a website.
 
