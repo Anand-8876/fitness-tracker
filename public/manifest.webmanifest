@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "FitPlan — Routine, Diet & Training Tracker",
+  "short_name": "FitPlan",
+  "description": "Build your own routine, diet and gym plan and track your progress day by day.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090909",
+  "theme_color": "#090909",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
