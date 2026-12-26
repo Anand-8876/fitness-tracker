@@ -17,7 +17,7 @@ export const daysText = (d: number[]) => {
 
 const blankItem = (): RoutineItem => ({ id: uid(), time: '08:00', end: '', title: '', note: '', kind: 'other', days: [0, 1, 2, 3, 4, 5, 6] })
 
-function ItemForm({ initial, onSave, onClose, onDelete }: { initial: RoutineItem; onSave: (r: RoutineItem) => void; onClose: () => void; onDelete?: () => void }) {
+function ItemForm({ initial, onSave, onClose, onDelete, onDuplicate }: { initial: RoutineItem; onSave: (r: RoutineItem) => void; onClose: () => void; onDelete?: () => void; onDuplicate?: (r: RoutineItem) => void }) {
   const [r, setR] = useState(initial)
   const [error, setError] = useState('')
   const set = (p: Partial<RoutineItem>) => setR({ ...r, ...p })
@@ -33,7 +33,8 @@ function ItemForm({ initial, onSave, onClose, onDelete }: { initial: RoutineItem
       onClose={onClose}
       footer={
         <>
-          {onDelete && <button type="button" className={`${button} mr-auto`} onClick={onDelete}><Icon name="trash" size={16} />Delete</button>}
+          {onDelete && <button type="button" className={`${button} mr-auto`} aria-label="Delete block" onClick={onDelete}><Icon name="trash" size={16} /><span className="hidden sm:inline">Delete</span></button>}
+          {onDuplicate && <button type="button" className={button} aria-label="Duplicate block" onClick={() => onDuplicate(r)}><Icon name="copy" size={16} /><span className="hidden sm:inline">Duplicate</span></button>}
           <button type="button" className={button} onClick={onClose}>Cancel</button>
           <button form="routine-form" className={solid}>Save block</button>
         </>
@@ -117,22 +118,23 @@ export function Routine({ plan, setPlan }: { plan: Plan; setPlan: (p: Plan) => v
             </Empty>
           ) : (
             <ol className="relative px-4 py-4 sm:px-5">
-              <span aria-hidden="true" className="absolute top-6 bottom-6 left-[calc(1rem+66px)] w-px bg-line sm:left-[calc(1.25rem+74px)]" />
+              <span aria-hidden="true" className="absolute top-6 bottom-6 left-[calc(1.25rem+88px)] hidden w-px bg-line sm:block" />
               {items.map((r, i) => (
-                <li key={r.id} className="rise relative grid grid-cols-[66px_1fr] items-start gap-3 py-2 sm:grid-cols-[74px_1fr]" style={{ animationDelay: `${Math.min(i, 10) * 30}ms` }}>
-                  <div className="pt-3 text-right">
+                <li key={r.id} className="rise relative grid grid-cols-1 items-start py-1 sm:grid-cols-[88px_1fr] sm:gap-3 sm:py-2" style={{ animationDelay: `${Math.min(i, 10) * 30}ms` }}>
+                  <div className="hidden pt-3 pr-4 text-right sm:block">
                     <p className="font-display text-[19px] leading-none">{clock(r.time)}</p>
                     {r.end && <p className="mt-1 text-xs text-sub">→ {clock(r.end)}</p>}
                   </div>
-                  <div className="group relative ml-3 flex min-w-0 items-center gap-2 rounded-2xl border border-line bg-base py-2 pr-1 pl-3 sm:gap-3 sm:p-3 transition hover:border-sub">
-                    <span aria-hidden="true" className="absolute top-5 -left-[17px] size-2.5 rounded-full border-2 border-[color:var(--panel)] bg-ink" />
+                  <div className="group relative flex min-w-0 items-center gap-2 rounded-2xl sm:ml-2.5 border border-line bg-base py-2.5 pr-1 pl-3.5 sm:gap-3 sm:p-3 transition hover:border-sub">
+                    <span aria-hidden="true" className="absolute top-5 -left-[27px] hidden size-2.5 sm:block rounded-full border-2 border-[color:var(--panel)] bg-ink" />
                     <span className="hidden size-10 shrink-0 items-center justify-center rounded-xl border border-line bg-raised sm:flex"><Icon name={iconForKind(r.kind)} size={18} /></span>
                     <button className="min-w-0 flex-1 text-left" onClick={() => { setIsNew(false); setEditing(r) }}>
+                      <span className="mb-0.5 block font-display text-[15px] tracking-wide text-sub sm:hidden">{clock(r.time)}{r.end ? ` – ${clock(r.end)}` : ''}</span>
                       <span className="line-clamp-2 block font-semibold break-words">{r.title}</span>
                       <span className="line-clamp-2 block text-sm text-sub sm:truncate">{KIND_LABEL[r.kind]} · {daysText(r.days)}{r.note ? ` · ${r.note}` : ''}</span>
                     </button>
-                    <div className="flex shrink-0 flex-col sm:flex-row">
-                      <button className={ghost} aria-label={`Duplicate ${r.title}`} onClick={() => { setIsNew(true); setEditing({ ...r, id: uid(), title: `${r.title} (copy)` }) }}><Icon name="copy" size={16} /></button>
+                    <div className="flex shrink-0">
+                      <button className={`${ghost} max-sm:!hidden`} aria-label={`Duplicate ${r.title}`} onClick={() => { setIsNew(true); setEditing({ ...r, id: uid(), title: `${r.title} (copy)` }) }}><Icon name="copy" size={16} /></button>
                       <button className={ghost} aria-label={`Edit ${r.title}`} onClick={() => { setIsNew(false); setEditing(r) }}><Icon name="edit" size={16} /></button>
                     </div>
                   </div>
@@ -181,7 +183,7 @@ export function Routine({ plan, setPlan }: { plan: Plan; setPlan: (p: Plan) => v
         </section>
       </div>
 
-      {editing && <ItemForm initial={editing} onSave={save} onClose={() => setEditing(null)} onDelete={isNew ? undefined : () => remove(editing.id)} />}
+      {editing && <ItemForm key={editing.id} onDuplicate={isNew ? undefined : (r) => { setIsNew(true); setEditing({ ...r, id: uid(), title: `${r.title} (copy)` }) }} initial={editing} onSave={save} onClose={() => setEditing(null)} onDelete={isNew ? undefined : () => remove(editing.id)} />}
     </div>
   )
 }

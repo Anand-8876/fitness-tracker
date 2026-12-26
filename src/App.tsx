@@ -138,7 +138,7 @@ export default function App() {
             {TABS.slice(0, 4).map((t) => (
               <button key={t.id} onClick={() => setTab(t.id)} aria-current={tab === t.id ? 'page' : undefined} className={`flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-1 text-[13px] font-semibold transition ${tab === t.id ? 'bg-ink text-[color:var(--base)]' : 'text-sub'}`}>
                 <Icon name={t.icon} size={17} />
-                <span className={`truncate ${tab === t.id ? '' : 'max-[420px]:sr-only'}`}>{t.short}</span>
+                <span className={`truncate ${tab === t.id ? '' : 'max-sm:sr-only'}`}>{t.short}</span>
               </button>
             ))}
           </div>

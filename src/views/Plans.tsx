@@ -22,19 +22,21 @@ function TargetsCard({ plan, setPlan, profile }: { plan: Plan; setPlan: (p: Plan
       <Heading icon="target" sub="What a full day should add up to" aside={<button className={button} onClick={() => set(suggestTargets(profile))}><Icon name="bolt" size={16} /><span className="hidden sm:inline">Suggest</span></button>}>
         Daily targets
       </Heading>
-      <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid grid-cols-2 gap-3 border-t border-line p-4 sm:p-5 [&>*]:min-w-0">
         {rows.map((r) => (
-          <div key={r.k} className="rounded-xl border border-line bg-base p-3">
-            <label className="flex items-center gap-2 text-sm font-semibold text-sub">
-              <Icon name={r.icon} size={16} />{r.label}
-              <input type="number" min="0" step="any" className="ml-auto min-h-9 w-24 rounded-lg border border-line bg-panel px-2 text-right text-[16px] font-semibold text-ink" value={t[r.k]} onChange={(e) => set({ [r.k]: Math.max(0, +e.target.value) })} />
-              <span className="w-9 text-xs">{r.unit}</span>
+          <div key={r.k} className="flex flex-col gap-2.5 rounded-xl border border-line bg-base p-3">
+            <span className="flex items-center gap-2 text-sm font-semibold text-sub"><Icon name={r.icon} size={16} />{r.label}</span>
+            <label className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-panel px-3 transition focus-within:border-sub">
+              <input type="number" min="0" step="any" inputMode="decimal" aria-label={`${r.label} target`} className="min-h-11 w-full min-w-0 [appearance:textfield] bg-transparent font-display text-[26px] leading-none text-ink outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" value={t[r.k]} onChange={(e) => set({ [r.k]: Math.max(0, +e.target.value) })} />
+              <span className="shrink-0 text-xs font-semibold text-sub">{r.unit}</span>
             </label>
-            {r.planned !== null && (
-              <div className="mt-2.5 flex items-center gap-2 text-xs text-sub">
+            {r.planned !== null ? (
+              <div className="space-y-1.5 text-xs text-sub">
                 <Bar value={r.planned} max={t[r.k]} />
-                <span className="tabular-nums">Meals: {fmt(r.planned, 0)}{r.unit === 'g' ? ' g' : ''}</span>
+                <span className="block truncate tabular-nums">Meals: {fmt(r.planned, 0)} / {fmt(t[r.k], 0)} {r.unit}</span>
               </div>
+            ) : (
+              <span className="text-xs text-sub">{r.k === 'water' ? 'Logged in 0.25 L steps' : 'Typed in each day'}</span>
             )}
           </div>
         ))}
@@ -50,9 +52,9 @@ function MealCard({ meal, onChange, onRemove, onMove, first, last }: { meal: Mea
     <section className={`${card} rise`}>
       <div className="flex flex-wrap items-center gap-2 px-4 pt-4 sm:px-5">
         <span className="flex size-9 items-center justify-center rounded-xl border border-line bg-raised"><Icon name="food" size={18} /></span>
-        <input aria-label="Meal name" maxLength={60} className="min-h-10 min-w-0 flex-1 bg-transparent font-display text-[24px] uppercase outline-none focus:underline" value={meal.name} onChange={(e) => onChange({ ...meal, name: e.target.value })} />
-        <input aria-label="Meal time" type="time" className="min-h-10 rounded-lg border border-line bg-base px-2 text-sm" value={meal.time} onChange={(e) => onChange({ ...meal, time: e.target.value })} />
-        <div className="flex">
+        <input aria-label="Meal name" maxLength={60} className="min-h-10 min-w-0 flex-1 basis-[calc(100%-3rem)] bg-transparent font-display text-[24px] sm:basis-auto uppercase outline-none focus:underline" value={meal.name} onChange={(e) => onChange({ ...meal, name: e.target.value })} />
+        <input aria-label="Meal time" type="time" className="min-h-10 rounded-lg max-sm:ml-11 border border-line bg-base px-2 text-sm" value={meal.time} onChange={(e) => onChange({ ...meal, time: e.target.value })} />
+        <div className="ml-auto flex">
           <button className={ghost} disabled={first} aria-label="Move meal up" onClick={() => onMove(-1)}><Icon name="up" size={16} /></button>
           <button className={ghost} disabled={last} aria-label="Move meal down" onClick={() => onMove(1)}><Icon name="down" size={16} /></button>
           <button className={ghost} aria-label={`Delete ${meal.name}`} onClick={() => window.confirm(`Delete ${meal.name}?`) && onRemove()}><Icon name="trash" size={16} /></button>
@@ -66,17 +68,19 @@ function MealCard({ meal, onChange, onRemove, onMove, first, last }: { meal: Mea
           </div>
         )}
         {meal.foods.map((f) => (
-          <div key={f.id} className="grid grid-cols-[1fr_1fr_40px] gap-2 rounded-xl border border-line p-2 sm:grid-cols-[1fr_110px_76px_76px_40px] sm:border-0 sm:p-0">
+          <div key={f.id} className="grid grid-cols-[1fr_84px_72px] gap-2 rounded-xl border border-line p-2 sm:grid-cols-[1fr_110px_76px_76px_40px] sm:border-0 sm:p-0">
             <input aria-label="Food" maxLength={80} className={`${small} col-span-2 sm:col-span-1`} value={f.name} placeholder="Food" onChange={(e) => setFood(f.id, { name: e.target.value })} />
-            <button className={`${ghost} sm:hidden`} aria-label={`Remove ${f.name}`} onClick={() => onChange({ ...meal, foods: meal.foods.filter((x) => x.id !== f.id) })}><Icon name="close" size={16} /></button>
+            <button className={`${ghost} justify-self-end sm:!hidden`} aria-label={`Remove ${f.name}`} onClick={() => onChange({ ...meal, foods: meal.foods.filter((x) => x.id !== f.id) })}><Icon name="close" size={16} /></button>
             <input aria-label="Amount" maxLength={40} className={small} value={f.amount} placeholder="Amount" onChange={(e) => setFood(f.id, { amount: e.target.value })} />
-            <label className="sm:contents"><span className="sr-only">Calories</span>
-              <input type="number" min="0" className={small} value={f.kcal || ''} placeholder="kcal" onChange={(e) => setFood(f.id, { kcal: Math.max(0, +e.target.value) })} />
+            <label className="relative sm:contents"><span className="sr-only">Calories</span>
+              <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[11px] text-dim sm:hidden">kcal</span>
+              <input type="number" min="0" step="any" className={`${small} max-sm:pr-9`} value={f.kcal || ''} placeholder="0" onChange={(e) => setFood(f.id, { kcal: Math.max(0, +e.target.value) })} />
             </label>
-            <label className="col-start-2 sm:contents"><span className="sr-only">Protein grams</span>
-              <input type="number" min="0" step=".5" className={small} value={f.protein || ''} placeholder="protein g" onChange={(e) => setFood(f.id, { protein: Math.max(0, +e.target.value) })} />
+            <label className="relative sm:contents"><span className="sr-only">Protein grams</span>
+              <span aria-hidden="true" className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[11px] text-dim sm:hidden">g prot</span>
+              <input type="number" min="0" step="any" className={`${small} max-sm:pr-12`} value={f.protein || ''} placeholder="0" onChange={(e) => setFood(f.id, { protein: Math.max(0, +e.target.value) })} />
             </label>
-            <button className={`${ghost} hidden sm:inline-flex`} aria-label={`Remove ${f.name}`} onClick={() => onChange({ ...meal, foods: meal.foods.filter((x) => x.id !== f.id) })}><Icon name="close" size={16} /></button>
+            <button className={`${ghost} max-sm:!hidden`} aria-label={`Remove ${f.name}`} onClick={() => onChange({ ...meal, foods: meal.foods.filter((x) => x.id !== f.id) })}><Icon name="close" size={16} /></button>
           </div>
         ))}
         <button className={`${button} w-full`} onClick={() => onChange({ ...meal, foods: [...meal.foods, { id: uid(), name: '', amount: '', kcal: 0, protein: 0 }] })}><Icon name="plus" size={16} />Add food</button>
